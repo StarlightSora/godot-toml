@@ -88,6 +88,7 @@ pub struct TomlCompatDateTime {
 }
 #[godot_api]
 impl TomlCompatDateTime {
+    #[func]
     /// The constructor.
     ///
     /// All fields are nullable (can be `None`).
