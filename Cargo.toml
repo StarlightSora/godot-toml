@@ -10,7 +10,7 @@ keywords = ["gamedev", "godot", "toml", "serde"]
 categories = ["game-development", "encoding"]
 
 [dependencies]
-godot = "0.5.6"
+godot = "0.5"
 toml = { version = "1.2.3", features = ["preserve_order"] }
 
 [features]
