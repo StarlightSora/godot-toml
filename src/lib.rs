@@ -52,7 +52,7 @@ impl AnyTomlConverter {
     /// All dictionaries' values must only be `i64`, `f64`, `GString`, `bool`,
     /// `Gd<TomlCompatDateTime>`, `VarArray`, or `Dictionary<GString, Variant>`.
     ///
-    /// Invalid values will be dropped. Invalid keys will be implicitly coernced into `GString`.
+    /// Invalid values will be dropped. Invalid keys will be implicitly coerced into `GString`.
     pub fn dict_to_toml_string(input: Dictionary<GString, Variant>) -> GString {
         toml::to_string(&Self::dict_to_toml_table(input)).map_or_default(|a| a.to_gstring())
     }
@@ -70,12 +70,18 @@ impl AnyTomlConverter {
     /// All dictionaries' values must only be `i64`, `f64`, `GString`, `bool`,
     /// `Gd<TomlCompatDateTime>`, `VarArray`, or `Dictionary<GString, Variant>`.
     ///
-    /// Invalid values will be dropped. Invalid keys will be implicitly coernced into `GString`.
+    /// Invalid values will raise a warning and be dropped.
+    /// Invalid keys will be implicitly coerced into `GString`.
     pub fn dict_to_toml_table(input: Dictionary<GString, Variant>) -> Table {
         let mut tb = Table::new();
         for (key, value) in input.iter_shared() {
-            if let Ok(value) = value.try_godot_datatype_to_toml() {
-                tb.insert(key.to_string(), value);
+            match value.try_godot_datatype_to_toml() {
+                Ok(value) => {
+                    tb.insert(key.to_string(), value);
+                }
+                Err(e) => {
+                    godot_warn!("try_godot_datatype_to_toml failed: {e:#}");
+                }
             }
         }
         tb
@@ -134,7 +140,7 @@ impl TomlCompatDate {
     /// Accessible from Godot.
     ///
     /// The constructor.
-    pub fn from_year_month_dat(year: i64, month: i64, day: i64) -> Gd<Self> {
+    pub fn from_year_month_day(year: i64, month: i64, day: i64) -> Gd<Self> {
         Gd::from_init_fn(|base| Self {
             base,
             year,
@@ -322,8 +328,17 @@ impl RefGodotToToml for VarDictionary {
         toml::Value::Table(tbl)
     }
 }
+#[derive(Debug, thiserror::Error, Clone)]
+pub enum VariantCastError {
+    #[error("Casting AnyDictionary to VarDictionary failed")]
+    CastAnyDictionaryToVarDictionaryFailed,
+    #[error("Only Gd<TomlCompatTime> is supported for Gd<_> types")]
+    OnlyGdTomlCompatDataTypeAllowedForGdTypes,
+    #[error("Unsupported type")]
+    UnsupportedType,
+}
 impl TryRefGodotToToml for Variant {
-    type Error = ConvertError;
+    type Error = VariantCastError;
     fn try_ref_godot_datatype_to_toml(&self) -> Result<toml::Value, Self::Error> {
         match self.get_type() {
             VariantType::STRING => Ok(self.to::<GString>().godot_datatype_to_toml()),
@@ -332,29 +347,14 @@ impl TryRefGodotToToml for Variant {
             VariantType::BOOL => Ok(self.to::<bool>().godot_datatype_to_toml()),
             VariantType::OBJECT => match self.try_to::<Gd<TomlCompatDateTime>>() {
                 Ok(a) => Ok(a.godot_datatype_to_toml()),
-                Err(e) => {
-                    godot_warn!(
-                        "Conversion error (cast Gd<_> to Gd<TomlCompatDateTime> failed): {e:#}"
-                    );
-                    Err(ConvertError::new(
-                        "Only Gd<TomlCompatDateTime> is supported for Gd (Object) types",
-                    ))
-                }
+                Err(_) => Err(VariantCastError::OnlyGdTomlCompatDataTypeAllowedForGdTypes),
             },
             VariantType::ARRAY => Ok(self.to::<VarArray>().godot_datatype_to_toml()),
             VariantType::DICTIONARY => match self.try_to_relaxed::<VarDictionary>() {
                 Ok(a) => Ok(a.godot_datatype_to_toml()),
-                Err(e) => {
-                    godot_warn!(
-                        "Conversion error (cast AnyDictionary to VarDictionary failed): {e:#}"
-                    );
-                    Err(e)
-                }
+                Err(_) => Err(VariantCastError::CastAnyDictionaryToVarDictionaryFailed),
             },
-            _ => {
-                godot_warn!("Conversion error (unsupported type)");
-                Err(ConvertError::new("Unsupported type"))
-            }
+            _ => Err(VariantCastError::UnsupportedType),
         }
     }
 }
