@@ -18,6 +18,7 @@ unsafe impl ExtensionLibrary for GodotTomlExtension {}
 
 #[derive(Debug, GodotClass)]
 #[class(base=RefCounted, init)]
+/// Used to convert TOML to Dictionaries and vice versa.
 pub struct AnyTomlConverter {
     base: Base<RefCounted>,
 }
@@ -83,6 +84,7 @@ impl AnyTomlConverter {
 
 #[derive(Debug, GodotClass)]
 #[class(base=Resource, init)]
+/// Representation of TOML's date time format.
 pub struct TomlCompatDateTime {
     base: Base<Resource>,
     #[export]
