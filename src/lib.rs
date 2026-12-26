@@ -24,6 +24,8 @@ pub struct AnyTomlConverter {
 #[godot_api]
 impl AnyTomlConverter {
     #[func]
+    /// Accessible from Godot.
+    ///
     /// Converts some arbitrary `GString` that abides by the TOML standard
     /// into a `Dictionary<GString, Variant>`.
     pub fn arbitrary_toml_to_dict(input: GString) -> Dictionary<GString, Variant> {
@@ -40,6 +42,8 @@ impl AnyTomlConverter {
         toml::from_str(input)
     }
     #[func]
+    /// Accessible from Godot.
+    ///
     /// Converts a `Dictionary<GString, Variant>` into a TOML `GString`.
     ///
     /// All dictionaries' keys must only be `GString`.
@@ -52,6 +56,8 @@ impl AnyTomlConverter {
         toml::to_string(&Self::dict_to_toml_table(input)).map_or_default(|a| a.to_gstring())
     }
     #[func]
+    /// Accessible from Godot.
+    ///
     /// Equivalent to `dict_to_toml_string`, but "pretty-print"s it.
     pub fn dict_to_toml_string_pretty(input: Dictionary<GString, Variant>) -> GString {
         toml::to_string_pretty(&Self::dict_to_toml_table(input)).map_or_default(|a| a.to_gstring())
@@ -89,6 +95,8 @@ pub struct TomlCompatDateTime {
 #[godot_api]
 impl TomlCompatDateTime {
     #[func]
+    /// Accessible from Godot.
+    ///
     /// The constructor.
     ///
     /// All fields are nullable (can be `None`).
@@ -121,6 +129,8 @@ pub struct TomlCompatDate {
 #[godot_api]
 impl TomlCompatDate {
     #[func]
+    /// Accessible from Godot.
+    ///
     /// The constructor.
     pub fn from_year_month_dat(year: i64, month: i64, day: i64) -> Gd<Self> {
         Gd::from_init_fn(|base| Self {
@@ -147,6 +157,8 @@ pub struct TomlCompatTime {
 #[godot_api]
 impl TomlCompatTime {
     #[func]
+    /// Accessible from Godot.
+    ///
     /// The constructor.
     pub fn from_h_m_s_ns(hour: i64, minute: i64, second: i64, nanosecond: i64) -> Gd<Self> {
         Gd::from_init_fn(|base| Self {
@@ -168,6 +180,8 @@ pub struct TomlCompatOffset {
 #[godot_api]
 impl TomlCompatOffset {
     #[func]
+    /// Accessible from Godot.
+    ///
     /// The constructor.
     pub fn from_offset(offset: i64) -> Gd<Self> {
         Gd::from_init_fn(|base| Self { base, offset })
