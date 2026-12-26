@@ -1,0 +1,33 @@
+[package]
+name = "godot-toml"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["StarlightSora"]
+description = "TOML encoding/decoding for Godot"
+repository = "https://github.com/StarlightSora/godot-toml"
+keywords = ["gamedev", "godot", "toml", "serde"]
+categories = ["game-development", "encoding"]
+
+[dependencies]
+godot = "0.5.6"
+toml = { version = "1.2.3", features = ["preserve_order"] }
+
+[features]
+standalone_cdylib = []
+
+[lints.clippy]
+redundant_field_names = "allow" # fixing this will break gdext macros!
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow" # interferes with pub fields of structs when combined with gdext macros!
+needless_pass_by_value = "allow" # Godot-facing fns cannot accept references so this is necessary!
+explicit_iter_loop = "allow" # counterproductive; it is less explicit!
+allow_attributes = "warn" # prefer expect instead
+unwrap_used = "warn" # prefer expect instead
+dbg_macro = "warn" # not intended for prod
+infinite_loop = "warn" # likely a bug
+lossy_float_literal = "warn" # likely a bug
+
+## Uncomment below two lines if building a standalone cdylib build
+# [lib]
+# crate-type = ["cdylib"]
