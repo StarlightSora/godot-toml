@@ -24,10 +24,15 @@ pub struct AnyTomlConverter {
 #[godot_api]
 impl AnyTomlConverter {
     #[func]
+    /// Converts some arbitrary `GString` that abides by the TOML standard
+    /// into a `Dictionary<GString, Variant>`.
     pub fn arbitrary_toml_to_dict(input: GString) -> Dictionary<GString, Variant> {
         Self::from_arbitrary_toml(&input.to_string())
             .map_or_default(TomlToGodot::toml_datatype_to_godot)
     }
+    /// Converts some arbitrary `&str` that abides by the TOML standard
+    /// into a `toml::Table`.
+    ///
     /// # Errors
     ///
     /// If `toml::from_str` fails.
@@ -35,13 +40,30 @@ impl AnyTomlConverter {
         toml::from_str(input)
     }
     #[func]
+    /// Converts a `Dictionary<GString, Variant>` into a TOML `GString`.
+    ///
+    /// All dictionaries' keys must only be `GString`.
+    ///
+    /// All dictionaries' values must only be `i64`, `f64`, `GString`, `bool`,
+    /// `Gd<TomlCompatDateTime>`, `VarArray`, or `Dictionary<GString, Variant>`.
+    ///
+    /// Invalid values will be dropped. Invalid keys will be implicitly coernced into `GString`.
     pub fn dict_to_toml_string(input: Dictionary<GString, Variant>) -> GString {
         toml::to_string(&Self::dict_to_toml_table(input)).map_or_default(|a| a.to_gstring())
     }
     #[func]
+    /// Equivalent to `dict_to_toml_string`, but "pretty-print"s it.
     pub fn dict_to_toml_string_pretty(input: Dictionary<GString, Variant>) -> GString {
         toml::to_string_pretty(&Self::dict_to_toml_table(input)).map_or_default(|a| a.to_gstring())
     }
+    /// Converts a `Dictionary<GString, Variant>` into a `toml::Table`.
+    ///
+    /// All dictionaries' keys must only be `GString`.
+    ///
+    /// All dictionaries' values must only be `i64`, `f64`, `GString`, `bool`,
+    /// `Gd<TomlCompatDateTime>`, `VarArray`, or `Dictionary<GString, Variant>`.
+    ///
+    /// Invalid values will be dropped. Invalid keys will be implicitly coernced into `GString`.
     pub fn dict_to_toml_table(input: Dictionary<GString, Variant>) -> Table {
         let mut tb = Table::new();
         for (key, value) in input.iter_shared() {
@@ -66,6 +88,11 @@ pub struct TomlCompatDateTime {
 }
 #[godot_api]
 impl TomlCompatDateTime {
+    /// The constructor.
+    ///
+    /// All fields are nullable (can be `None`).
+    ///
+    /// In particular, pass `offset` as `None` for local time zone.
     pub fn from_date_time_offset(
         date: Option<Gd<TomlCompatDate>>,
         time: Option<Gd<TomlCompatTime>>,
@@ -92,6 +119,8 @@ pub struct TomlCompatDate {
 }
 #[godot_api]
 impl TomlCompatDate {
+    #[func]
+    /// The constructor.
     pub fn from_year_month_dat(year: i64, month: i64, day: i64) -> Gd<Self> {
         Gd::from_init_fn(|base| Self {
             base,
@@ -116,6 +145,8 @@ pub struct TomlCompatTime {
 }
 #[godot_api]
 impl TomlCompatTime {
+    #[func]
+    /// The constructor.
     pub fn from_h_m_s_ns(hour: i64, minute: i64, second: i64, nanosecond: i64) -> Gd<Self> {
         Gd::from_init_fn(|base| Self {
             base,
@@ -135,28 +166,36 @@ pub struct TomlCompatOffset {
 }
 #[godot_api]
 impl TomlCompatOffset {
+    #[func]
+    /// The constructor.
     pub fn from_offset(offset: i64) -> Gd<Self> {
         Gd::from_init_fn(|base| Self { base, offset })
     }
 }
 pub trait TryGodotToToml {
     type Error;
+    /// Converts `self` to a fallible `toml::Value`.
+    ///
     /// # Errors
     ///
     /// if the conversion fails.
     fn try_godot_datatype_to_toml(self) -> Result<toml::Value, Self::Error>;
 }
 pub trait GodotToToml {
+    /// Converts `self` to a `toml::Value`.
     fn godot_datatype_to_toml(self) -> toml::Value;
 }
 pub trait TryRefGodotToToml {
     type Error;
+    /// Converts `&self` to a fallible `toml::Value`.
+    ///
     /// # Errors
     ///
     /// if the conversion fails.
     fn try_ref_godot_datatype_to_toml(&self) -> Result<toml::Value, Self::Error>;
 }
 pub trait RefGodotToToml {
+    /// Converts `&self` to `toml::Value`.
     fn ref_godot_datatype_to_toml(&self) -> toml::Value;
 }
 
