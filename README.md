@@ -1,3 +1,9 @@
+# Usage
+
+In an existing Godot project using godot-rust, run this in your crate directory: `cargo add godot-toml`
+
+If you need a standalone cdylib (GDExtension) version, for now you will need to build from source.
+
 # Example
 
 ```gdscript
