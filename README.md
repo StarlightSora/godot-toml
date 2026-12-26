@@ -2,7 +2,7 @@
 
 ```gdscript
 var tcdt := TomlCompatDateTime.from_date_time_offset(
-	TomlCompatDate.from_year_month_dat(
+	TomlCompatDate.from_year_month_day(
 		2026, 12, 26
 	),
 	TomlCompatTime.from_h_m_s_ns(6, 46, 15, 0),
